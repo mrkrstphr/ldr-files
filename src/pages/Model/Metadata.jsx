@@ -1,5 +1,9 @@
+const keyLabels = {
+  NumOfBricks: 'Brick Count',
+};
+
 function formatKey(key) {
-  return key.replace(/([a-z])([A-Z])/g, '$1 $2');
+  return keyLabels[key] ?? key.replace(/([a-z])([A-Z])/g, '$1 $2');
 }
 
 export function Metadata({ metadata }) {
@@ -8,6 +12,7 @@ export function Metadata({ metadata }) {
       !key.startsWith('_') &&
       key !== 'Name' &&
       key !== 'Notes' &&
+      key !== 'Labels' &&
       value !== null &&
       value !== undefined &&
       !(Array.isArray(value) && value.length === 0),

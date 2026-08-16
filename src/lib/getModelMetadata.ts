@@ -7,6 +7,7 @@ const allowedMetadataKeys = [
   'Labels',
   'Name',
   'Notes',
+  'NumOfBricks',
   'ReleaseYear',
   'SetNumber',
   'Theme',

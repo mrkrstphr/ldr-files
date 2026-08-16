@@ -24,6 +24,7 @@ export type Metadata = {
   Labels?: string[];
   Name?: string;
   Notes?: string[];
+  NumOfBricks?: number;
   ReleaseYear?: number;
   SetNumber?: string;
   Theme?: string;
