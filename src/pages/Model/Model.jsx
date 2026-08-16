@@ -294,14 +294,11 @@ export function Model() {
               onChange={handleSelectSubModel}
               className="stage-select"
               title={modelSelectionLabel}
+              value={selectedSubModel ?? ''}
             >
               {!defaultModel && <option value="">-- Full Model --</option>}
               {modelSelection.map((subModel) => (
-                <option
-                  key={subModel}
-                  value={subModel}
-                  selected={subModel === selectedSubModel}
-                >
+                <option key={subModel} value={subModel}>
                   {subModel}
                 </option>
               ))}
