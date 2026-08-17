@@ -90,18 +90,20 @@ export function Model() {
       ? `${baseName} - ${selectedSubModel}${extension}`
       : fileName;
 
-    const element = document.createElement('a');
     const file = new Blob(
       [selectedSubModel ? getSubmodel(contents, selectedSubModel) : contents],
       { type: 'text/plain' },
     );
+    const url = URL.createObjectURL(file);
 
-    element.href = URL.createObjectURL(file);
+    const element = document.createElement('a');
+    element.href = url;
     element.download = modelFileName;
 
     document.body.appendChild(element);
-
     element.click();
+    document.body.removeChild(element);
+    URL.revokeObjectURL(url);
   };
 
   const handleTakeScreenshot = () => {
