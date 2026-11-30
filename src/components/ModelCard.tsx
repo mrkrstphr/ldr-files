@@ -60,7 +60,7 @@ export function ModelCard({
           <img
             src={previewSrc}
             alt=""
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         ) : (
           <BrickLogo color={color} size={48} className="rounded-xl" />
