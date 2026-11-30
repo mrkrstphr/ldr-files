@@ -238,7 +238,18 @@ const Ldr = ({
         }
       }
     };
-  }, [containerRef, modelContents, isDarkMode, onModelLoaded]);
+    // isDarkMode is intentionally omitted: it's read once for the initial
+    // background color, then kept in sync by the effect below without
+    // tearing down and rebuilding the whole scene.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [containerRef, modelContents, onModelLoaded]);
+
+  useEffect(() => {
+    if (!sceneRef?.current) return;
+    sceneRef.current.background = new three.Color(
+      isDarkMode ? 0x1c1917 : 0xffffff,
+    );
+  }, [isDarkMode, sceneRef]);
 
   return (
     <>
