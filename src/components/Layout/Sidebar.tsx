@@ -6,6 +6,7 @@ import { prettyModelName } from '../../lib/prettyModelName';
 import type { ModelCollection } from '../../types';
 import { BrickLogo } from '../BrickLogo';
 import { Skeleton } from '../Skeleton';
+import { HolidayLogo } from './HolidayLogo';
 
 export type SidebarProps = {
   models?: ModelCollection;
@@ -81,7 +82,7 @@ export function Sidebar({ models, onNavigate }: SidebarProps) {
         className="mb-5 flex items-center gap-2.5"
         onClick={onNavigate}
       >
-        <BrickLogo />
+        <HolidayLogo fallback={<BrickLogo />} />
         <div className="text-[17px] font-bold" style={{ color: 'var(--text)' }}>
           LDR Files
           <span

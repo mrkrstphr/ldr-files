@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { withBasePath } from '../../config';
 import { isChristmastime } from '../../lib/isChristmastime';
 import { isHalloweentime } from '../../lib/isHalloweentime';
@@ -7,9 +8,9 @@ const holidayLogo = () => {
   if (isChristmastime()) return withBasePath('images/santa.png');
 };
 
-export const HolidayLogo = () => {
+export const HolidayLogo = ({ fallback = null }: { fallback?: ReactNode }) => {
   const holidayLogoSrc = holidayLogo();
-  if (!holidayLogoSrc) return null;
+  if (!holidayLogoSrc) return fallback;
 
-  return <img src={holidayLogoSrc} className="size-12" />;
+  return <img src={holidayLogoSrc} alt="" className="size-12 shrink-0" />;
 };
