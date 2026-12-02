@@ -12,6 +12,7 @@ import {
   MeshStandardMaterial,
   Ray,
   SRGBColorSpace,
+  TextureLoader,
   Vector3,
 } from 'three';
 
@@ -423,6 +424,7 @@ class LDrawParsedCache {
         vertices: face.vertices.map((v) => v.clone()),
         normals: face.normals.map(() => null),
         faceNormal: null,
+        uvs: face.uvs ? face.uvs.slice() : null,
       };
     });
 
@@ -454,6 +456,7 @@ class LDrawParsedCache {
     result.startingBuildingStep = original.startingBuildingStep;
     result.materials = original.materials;
     result.group = null;
+    result.peTexture = original.peTexture;
     return result;
   }
 
@@ -553,6 +556,7 @@ class LDrawParsedCache {
     let keywords = null;
     let author = null;
     let totalFaces = 0;
+    let peTexBase64 = null;
 
     // split into lines
     if (text.indexOf('\r\n') !== -1) {
@@ -722,6 +726,14 @@ class LDrawParsedCache {
 
                 break;
 
+              case 'PE_TEX_PATH':
+                lp.getToken(); // consume the texture index; unused
+                break;
+
+              case 'PE_TEX_INFO':
+                peTexBase64 = lp.getRemainingString().trim();
+                break;
+
               default:
                 // Other meta directives are not implemented
                 break;
@@ -849,12 +861,24 @@ class LDrawParsedCache {
             v0 = lp.getVector();
           }
 
+          // BrickLink Studio PE texture extension: 6 extra UV coords (u0 v0 u1 v1 u2 v2)
+          let triUvs = null;
+          if (!lp.isAtTheEnd()) {
+            const tu0 = parseFloat(lp.getToken()), tv0 = parseFloat(lp.getToken());
+            const tu1 = parseFloat(lp.getToken()), tv1 = parseFloat(lp.getToken());
+            const tu2 = parseFloat(lp.getToken()), tv2 = parseFloat(lp.getToken());
+            triUvs = ccw
+              ? [tu0, tv0, tu1, tv1, tu2, tv2]
+              : [tu2, tv2, tu1, tv1, tu0, tv0];
+          }
+
           faces.push({
             material: material,
             colorCode: colorCode,
             faceNormal: null,
             vertices: [v0, v1, v2],
             normals: [null, null, null],
+            uvs: triUvs,
           });
           totalFaces++;
 
@@ -865,6 +889,7 @@ class LDrawParsedCache {
               faceNormal: null,
               vertices: [v2, v1, v0],
               normals: [null, null, null],
+              uvs: triUvs ? [triUvs[4], triUvs[5], triUvs[2], triUvs[3], triUvs[0], triUvs[1]] : null,
             });
             totalFaces++;
           }
@@ -943,6 +968,7 @@ class LDrawParsedCache {
       materials,
       fileName,
       group: null,
+      peTexture: peTexBase64,
     };
   }
 
@@ -1212,17 +1238,30 @@ class LDrawPartsGeometryCache {
 
     await processInfoSubobjects(info);
 
+    // Separate PE-textured faces (have UV coords) from regular faces
+    const uvFaces = info.peTexture ? info.faces.filter((f) => f.uvs !== null) : [];
+    const regularFaces =
+      uvFaces.length > 0 ? info.faces.filter((f) => f.uvs === null) : info.faces;
+
     if (loader.smoothNormals) {
       const checkSubSegments = faceMaterials.size > 1;
-      generateFaceNormals(info.faces);
-      smoothNormals(info.faces, info.lineSegments, checkSubSegments);
+      generateFaceNormals(regularFaces);
+      smoothNormals(regularFaces, info.lineSegments, checkSubSegments);
+      if (uvFaces.length > 0) {
+        generateFaceNormals(uvFaces);
+      }
     }
 
     // Add the primitive objects and metadata.
     const group = info.group;
-    if (info.faces.length > 0) {
+
+    let regularTotalFaces = 0;
+    for (const f of regularFaces) {
+      regularTotalFaces += f.vertices.length === 4 ? 2 : 1;
+    }
+    if (regularFaces.length > 0) {
       group.add(
-        createObject(this.loader, info.faces, 3, false, info.totalFaces),
+        createObject(this.loader, regularFaces, 3, false, regularTotalFaces),
       );
     }
 
@@ -1232,6 +1271,10 @@ class LDrawPartsGeometryCache {
 
     if (info.conditionalSegments.length > 0) {
       group.add(createObject(this.loader, info.conditionalSegments, 2, true));
+    }
+
+    if (uvFaces.length > 0 && info.peTexture) {
+      group.add(createTexturedObject(uvFaces, info.peTexture));
     }
 
     return group;
@@ -1306,6 +1349,88 @@ function sortByMaterial(a, b) {
   }
 
   return 1;
+}
+
+function createTexturedObject(faces, peTextureBase64) {
+  const texture = new TextureLoader().load(
+    'data:image/png;base64,' + peTextureBase64,
+  );
+  texture.colorSpace = SRGBColorSpace;
+  texture.flipY = true;
+
+  const material = new MeshStandardMaterial({
+    color: 0xffffff,
+    map: texture,
+    transparent: true,
+    alphaTest: 0.1,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
+  });
+
+  let triCount = 0;
+  for (const face of faces) {
+    triCount += face.vertices.length === 4 ? 2 : 1;
+  }
+
+  const positions = new Float32Array(triCount * 3 * 3);
+  const normals = new Float32Array(triCount * 3 * 3);
+  const uvs = new Float32Array(triCount * 3 * 2);
+
+  let offset = 0;
+  for (const face of faces) {
+    const verts = face.vertices;
+    const faceUvs = face.uvs;
+    const fn = face.faceNormal;
+
+    // Triangles to emit: triangle fans for quads
+    const triVerts =
+      verts.length === 4
+        ? [
+            [verts[0], verts[1], verts[2]],
+            [verts[0], verts[2], verts[3]],
+          ]
+        : [[verts[0], verts[1], verts[2]]];
+
+    const triUvSets =
+      faceUvs && verts.length === 4
+        ? [
+            [faceUvs[0], faceUvs[1], faceUvs[2], faceUvs[3], faceUvs[4], faceUvs[5]],
+            [faceUvs[0], faceUvs[1], faceUvs[4], faceUvs[5], faceUvs[6], faceUvs[7]],
+          ]
+        : [faceUvs];
+
+    for (let t = 0; t < triVerts.length; t++) {
+      const tv = triVerts[t];
+      const tu = triUvSets[t];
+      for (let j = 0; j < 3; j++) {
+        const v = tv[j];
+        const n = (face.normals[j] && face.normals[j].norm) || fn;
+        const pi = offset * 3;
+        positions[pi] = v.x;
+        positions[pi + 1] = v.y;
+        positions[pi + 2] = v.z;
+        if (n) {
+          normals[pi] = n.x;
+          normals[pi + 1] = n.y;
+          normals[pi + 2] = n.z;
+        }
+        const ui = offset * 2;
+        if (tu) {
+          uvs[ui] = tu[j * 2];
+          uvs[ui + 1] = tu[j * 2 + 1];
+        }
+        offset++;
+      }
+    }
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
+
+  return new Mesh(geometry, material);
 }
 
 function createObject(
