@@ -5,6 +5,7 @@ import { FiGithub } from 'react-icons/fi';
 import { TbChristmasBall } from 'react-icons/tb';
 import { Link, useNavigate } from 'react-router-dom';
 import { ModelCard } from '../../components/ModelCard';
+import { BrickLogo } from '../../components/BrickLogo';
 import { HeroSpotlight } from '../../components/HeroSpotlight';
 import { heroSpotlight, withBasePath } from '../../config';
 import { useModels } from '../../hooks/useModels';
@@ -231,59 +232,66 @@ export function Home() {
           </div>
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3.5 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]">
-          {categoryEntries.map(([name, sets], i) => (
-            <Link
-              key={name}
-              to={`/category/${encodeURIComponent(name)}`}
-              className="hover-card block overflow-hidden rounded-[14px] border"
-              style={
-                {
-                  borderColor: 'var(--border)',
-                  background: 'var(--surface)',
-                  color: 'var(--text)',
-                  '--card-color': categoryColor(i),
-                } as React.CSSProperties
-              }
-            >
-              <div
-                className="flex h-[54px] items-center gap-1.5 px-3.5"
-                style={{
-                  background: `color-mix(in srgb, ${categoryColor(i)} 16%, var(--surface))`,
-                }}
+          {categoryEntries.map(([name, sets], i) => {
+            const previewSet = sets.find((set) => set.hasPreview);
+            const previewSrc = previewSet
+              ? withBasePath(
+                  `previews/${previewSet.file.replace(/\.ldr$/i, '.png')}`,
+                )
+              : null;
+            const color = categoryColor(i);
+
+            return (
+              <Link
+                key={name}
+                to={`/category/${encodeURIComponent(name)}`}
+                className="hover-card block cursor-pointer overflow-hidden rounded-2xl border"
+                style={
+                  {
+                    borderColor: 'var(--border)',
+                    background: 'var(--surface)',
+                    color: 'var(--text)',
+                    '--card-color': color,
+                  } as React.CSSProperties
+                }
               >
-                <span
-                  className="h-[13px] w-[13px] rounded-full"
-                  style={{
-                    background: `color-mix(in srgb, ${categoryColor(i)} 75%, var(--surface))`,
-                    boxShadow:
-                      'inset 0 -2px 2px rgba(0,0,0,0.15), 0 1px 0 rgba(255,255,255,0.15)',
-                  }}
-                />
-                <span
-                  className="h-[13px] w-[13px] rounded-full"
-                  style={{
-                    background: `color-mix(in srgb, ${categoryColor(i)} 75%, var(--surface))`,
-                    boxShadow:
-                      'inset 0 -2px 2px rgba(0,0,0,0.15), 0 1px 0 rgba(255,255,255,0.15)',
-                  }}
-                />
-              </div>
-              <div className="px-3.5 pt-3 pb-3.5">
                 <div
-                  className="mb-0.5 truncate text-sm font-semibold"
-                  title={name}
+                  className="relative flex h-[130px] items-center justify-center"
+                  style={{
+                    backgroundImage: previewSrc
+                      ? undefined
+                      : 'radial-gradient(circle, var(--stud) 2px, transparent 2.2px)',
+                    backgroundSize: '18px 18px',
+                    backgroundColor: `color-mix(in srgb, ${color} 22%, var(--surface-2))`,
+                  }}
                 >
-                  {name}
+                  {previewSrc ? (
+                    <img
+                      src={previewSrc}
+                      alt=""
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <BrickLogo color={color} size={48} className="rounded-xl" />
+                  )}
                 </div>
-                <div
-                  className="code text-[11.5px]"
-                  style={{ color: 'var(--text-faint)' }}
-                >
-                  {String(sets.length).padStart(3, '0')} sets
+                <div className="px-3.5 pt-2.5 pb-3.5">
+                  <div
+                    className="code mb-0.5 text-[10.5px]"
+                    style={{ color: 'var(--text-faint)' }}
+                  >
+                    {String(sets.length).padStart(3, '0')} sets
+                  </div>
+                  <div
+                    className="truncate text-[13.5px] font-semibold"
+                    title={name}
+                  >
+                    {name}
+                  </div>
                 </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       </section>
 
