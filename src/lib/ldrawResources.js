@@ -8,6 +8,7 @@ export const LDRAW_PARTS_LIBRARY_PATH =
 
 let fileMapPromise;
 let materialsTextPromise;
+let customPartsMapPromise;
 
 export function getPartsFileMap(mapUrl) {
   if (!fileMapPromise) {
@@ -46,4 +47,29 @@ export function getLdrawMaterialsText() {
   }
 
   return materialsTextPromise;
+}
+
+// Returns a map of { "part-name.dat": "/ldr-files/custom-parts/part-name.dat" }
+// for parts placed in the local custom-parts/ directory. These are fetched
+// directly (bypassing the remote parts library) by the loader's localPartsMap.
+export function getCustomPartsLocalMap(customPartsMapUrl, basePath) {
+  if (!customPartsMapPromise) {
+    customPartsMapPromise = fetch(customPartsMapUrl)
+      .then(async (response) => {
+        if (!response.ok) return {};
+
+        const fileNames = await response.json();
+        const map = {};
+        for (const name of fileNames) {
+          map[name] = `${basePath}custom-parts/${name}`;
+        }
+        return map;
+      })
+      .catch((error) => {
+        customPartsMapPromise = undefined;
+        throw error;
+      });
+  }
+
+  return customPartsMapPromise;
 }

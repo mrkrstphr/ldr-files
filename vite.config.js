@@ -24,6 +24,11 @@ const dirAssets = [
     output: '/previews',
     flatten: false,
   },
+  {
+    input: 'custom-parts/**',
+    output: '/custom-parts',
+    flatten: false,
+  },
 ];
 
 export default defineConfig({

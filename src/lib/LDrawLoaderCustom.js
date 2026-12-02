@@ -467,6 +467,17 @@ class LDrawParsedCache {
     // Check if we have a fileMap with the exact path
     const loader = this.loader;
 
+    // Check local custom parts before hitting the remote library
+    if (loader.localPartsMap) {
+      const localPath =
+        loader.localPartsMap[fileName] ||
+        loader.localPartsMap[fileName.split('/').pop()];
+      if (localPath) {
+        const response = await fetch(localPath);
+        if (response.ok) return response.text();
+      }
+    }
+
     // Try to look up in fileMap
     // First try the filename as-is
     let lookupKey = fileName;
@@ -1568,6 +1579,10 @@ class LDrawLoader extends Loader {
     // This object is a map from file names to paths. It agilizes the paths search. If it is not set then files will be searched by trial and error.
     this.fileMap = {};
 
+    // Map of { "part.dat": "/app-base/custom-parts/part.dat" } for locally-served
+    // parts that bypass the remote partsLibraryPath fetch.
+    this.localPartsMap = {};
+
     // If this flag is set to true the vertex normals will be smoothed.
     this.smoothNormals = true;
 
@@ -1818,6 +1833,12 @@ class LDrawLoader extends Loader {
    */
   setFileMap(fileMap) {
     this.fileMap = fileMap;
+
+    return this;
+  }
+
+  setLocalPartsMap(map) {
+    this.localPartsMap = map;
 
     return this;
   }

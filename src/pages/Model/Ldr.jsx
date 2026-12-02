@@ -3,11 +3,12 @@ import * as three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial';
-import { withBasePath } from '../../config';
+import { basePath, withBasePath } from '../../config';
 import { usePrefersDarkMode } from '../../hooks/usePrefersDarkMode';
 import { LDrawLoader } from '../../lib/LDrawLoaderCustom';
 import {
   LDRAW_PARTS_LIBRARY_PATH,
+  getCustomPartsLocalMap,
   getLdrawMaterialsText,
   getPartsFileMap,
 } from '../../lib/ldrawResources';
@@ -147,8 +148,15 @@ const Ldr = ({
       // Both of these are fetched once and cached at module scope since a new
       // LDrawLoader is created per model/submodel/dark-mode change but the
       // underlying data never changes.
-      const fileMap = await getPartsFileMap(withBasePath('data/map.json'));
+      const [fileMap, localPartsMap] = await Promise.all([
+        getPartsFileMap(withBasePath('data/map.json')),
+        getCustomPartsLocalMap(
+          withBasePath('data/custom-parts-map.json'),
+          basePath,
+        ),
+      ]);
       lDrawLoader.setFileMap(fileMap);
+      lDrawLoader.setLocalPartsMap(localPartsMap);
 
       const materialsText = await getLdrawMaterialsText();
       lDrawLoader.addMaterialsFromText(materialsText);
