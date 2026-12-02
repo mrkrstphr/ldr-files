@@ -5,11 +5,13 @@ import { FiGithub } from 'react-icons/fi';
 import { TbChristmasBall } from 'react-icons/tb';
 import { Link, useNavigate } from 'react-router-dom';
 import { ModelCard } from '../../components/ModelCard';
-import { withBasePath } from '../../config';
+import { HeroSpotlight } from '../../components/HeroSpotlight';
+import { heroSpotlight, withBasePath } from '../../config';
 import { useModels } from '../../hooks/useModels';
 import { categoryColor } from '../../lib/categoryColor';
 import { isChristmastime } from '../../lib/isChristmastime';
 import { isHalloweentime } from '../../lib/isHalloweentime';
+import { getSpotlightModels } from '../../lib/getSpotlightModels';
 import type { ModelCollection } from '../../types';
 
 const RECENT_COUNT = 8;
@@ -95,6 +97,11 @@ export function Home() {
       }));
   }, [categoryEntries]);
 
+  const spotlightModels = useMemo(
+    () => getSpotlightModels(models, heroSpotlight.modelSlugs),
+    [models],
+  );
+
   return (
     <div style={{ background: 'var(--bg)', color: 'var(--text)' }}>
       {/* HERO */}
@@ -113,72 +120,79 @@ export function Home() {
               'linear-gradient(to bottom, black, transparent 85%)',
           }}
         />
-        <div className="relative max-w-2xl">
-          <div
-            className="code mb-5 inline-flex items-center gap-2 rounded-full border py-1 pr-2.5 pl-2 text-[11.5px] tracking-[0.12em] uppercase"
-            style={{
-              color: 'var(--accent-red)',
-              borderColor:
-                'color-mix(in srgb, var(--accent-red) 30%, transparent)',
-              background:
-                'color-mix(in srgb, var(--accent-red) 12%, transparent)',
-            }}
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ background: 'var(--accent-red)' }}
-            />
-            {totalSets || 150} sets across {categoryEntries.length || 20} themes
-          </div>
-          <h1 className="display mb-5 text-[34px] leading-[1.02] md:text-[52px]">
-            Every set you&apos;ve built in{' '}
-            <span style={{ color: 'var(--accent-red)' }}>plastic</span>, now in
-            your browser.
-          </h1>
-          <p
-            className="mb-7 max-w-lg text-[17px] leading-relaxed"
-            style={{ color: 'var(--text-dim)' }}
-          >
-            A hand-built library of LEGO&reg; sets — orbit them, step through
-            the build, and pull a submodel out on its own.
-          </p>
-          <div className="mb-9 flex flex-wrap gap-3">
-            <button
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] px-5 py-3 text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-px active:translate-y-0.5"
+        <div
+          className={`relative grid items-center gap-10 ${
+            spotlightModels.length ? 'md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : ''
+          }`}
+        >
+          <div className="min-w-0 max-w-2xl">
+            <div
+              className="code mb-5 inline-flex items-center gap-2 rounded-full border py-1 pr-2.5 pl-2 text-[11.5px] tracking-[0.12em] uppercase"
               style={{
-                background: 'var(--accent-red)',
-                boxShadow:
-                  '0 3px 0 color-mix(in srgb, var(--accent-red) 60%, black)',
+                color: 'var(--accent-red)',
+                borderColor:
+                  'color-mix(in srgb, var(--accent-red) 30%, transparent)',
+                background:
+                  'color-mix(in srgb, var(--accent-red) 12%, transparent)',
               }}
-              onClick={handleRandomSetClick}
             >
-              <BsDice5 className="group-hover:animate-spin" />
-              Build me something random
-            </button>
-            {SeasonalLink()}
-          </div>
-          <div className="flex flex-wrap gap-7">
-            <div>
-              <b className="display block text-2xl">{totalSets || 150}</b>
               <span
-                className="text-[11.5px] tracking-[0.1em] uppercase"
-                style={{ color: 'var(--text-faint)' }}
-              >
-                Sets
-              </span>
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ background: 'var(--accent-red)' }}
+              />
+              {totalSets || 150} sets across {categoryEntries.length || 20} themes
             </div>
-            <div>
-              <b className="display block text-2xl">
-                {categoryEntries.length || 20}
-              </b>
-              <span
-                className="text-[11.5px] tracking-[0.1em] uppercase"
-                style={{ color: 'var(--text-faint)' }}
+            <h1 className="display mb-5 text-[34px] leading-[1.02] md:text-[52px]">
+              Every set you&apos;ve built in{' '}
+              <span style={{ color: 'var(--accent-red)' }}>plastic</span>, now in
+              your browser.
+            </h1>
+            <p
+              className="mb-7 max-w-lg text-[17px] leading-relaxed"
+              style={{ color: 'var(--text-dim)' }}
+            >
+              A hand-built library of LEGO&reg; sets — orbit them, step through
+              the build, and pull a submodel out on its own.
+            </p>
+            <div className="mb-9 flex flex-wrap gap-3">
+              <button
+                className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] px-5 py-3 text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-px active:translate-y-0.5"
+                style={{
+                  background: 'var(--accent-red)',
+                  boxShadow:
+                    '0 3px 0 color-mix(in srgb, var(--accent-red) 60%, black)',
+                }}
+                onClick={handleRandomSetClick}
               >
-                Themes
-              </span>
+                <BsDice5 className="group-hover:animate-spin" />
+                Build me something random
+              </button>
+              {SeasonalLink()}
+            </div>
+            <div className="flex flex-wrap gap-7">
+              <div>
+                <b className="display block text-2xl">{totalSets || 150}</b>
+                <span
+                  className="text-[11.5px] tracking-[0.1em] uppercase"
+                  style={{ color: 'var(--text-faint)' }}
+                >
+                  Sets
+                </span>
+              </div>
+              <div>
+                <b className="display block text-2xl">
+                  {categoryEntries.length || 20}
+                </b>
+                <span
+                  className="text-[11.5px] tracking-[0.1em] uppercase"
+                  style={{ color: 'var(--text-faint)' }}
+                >
+                  Themes
+                </span>
+              </div>
             </div>
           </div>
+          <HeroSpotlight models={spotlightModels} />
         </div>
       </section>
 

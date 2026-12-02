@@ -49,6 +49,16 @@
   letter-spacing: 0.02em;
 }
 
+.hero-spotlight-slide {
+  transition: opacity 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-spotlight-slide {
+    transition: none;
+  }
+}
+
 .hover-card {
   transition:
     border-color 0.16s ease,
