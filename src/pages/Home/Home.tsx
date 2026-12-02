@@ -17,17 +17,19 @@ import type { ModelCollection } from '../../types';
 
 const RECENT_COUNT = 8;
 const NEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+const HERO_ACTION_CLASS =
+  'inline-flex cursor-pointer items-center gap-2 rounded-[10px] px-5 py-3 text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-px active:translate-y-0.5';
 
 export function SeasonalLink() {
   return isHalloweentime() ? (
     <Link
       to="/seasonal/halloween/"
-      className="inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold"
+      className={HERO_ACTION_CLASS}
       style={{
-        color: 'var(--accent-purple)',
-        borderColor:
-          'color-mix(in srgb, var(--accent-purple) 35%, transparent)',
-        background: 'color-mix(in srgb, var(--accent-purple) 12%, transparent)',
+        color: 'white',
+        background: 'var(--accent-purple)',
+        boxShadow:
+          '0 3px 0 color-mix(in srgb, var(--accent-purple) 60%, black)',
       }}
     >
       <FaGhost />
@@ -36,11 +38,12 @@ export function SeasonalLink() {
   ) : isChristmastime() ? (
     <Link
       to="/seasonal/christmas/"
-      className="inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold"
+      className={HERO_ACTION_CLASS}
       style={{
-        color: 'var(--accent-green)',
-        borderColor: 'color-mix(in srgb, var(--accent-green) 35%, transparent)',
-        background: 'color-mix(in srgb, var(--accent-green) 12%, transparent)',
+        color: 'white',
+        background: 'var(--accent-green)',
+        boxShadow:
+          '0 3px 0 color-mix(in srgb, var(--accent-green) 60%, black)',
       }}
     >
       <TbChristmasBall />
@@ -157,7 +160,7 @@ export function Home() {
             </p>
             <div className="mb-9 flex flex-wrap gap-3">
               <button
-                className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] px-5 py-3 text-[14.5px] font-semibold text-white transition-transform hover:-translate-y-px active:translate-y-0.5"
+                className={HERO_ACTION_CLASS}
                 style={{
                   background: 'var(--accent-red)',
                   boxShadow:
