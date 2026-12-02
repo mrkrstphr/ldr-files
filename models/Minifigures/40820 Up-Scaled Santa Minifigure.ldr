@@ -2,9 +2,10 @@
 0 40820 Up-Scaled Santa Minifigure
 0 SetNumber: 40820
 0 Name: Up-Scaled Santa Minifigure
-0 Theme: 
-0 ReleaseYear: 
-0 NumOfBricks:  
+0 Theme: Seasonal
+0 ReleaseYear: 2025
+0 NumOfBricks: 761
+0 Notes: Uses 4 custom BrickLink parts as LDraw versions are unavailable.
 0 _stepReady: true
 1 16 61.475910 -250.000000 -206.148100 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 torso
 0 STEP
