@@ -335,7 +335,7 @@ function isPartType(type) {
 }
 
 function isPrimitiveType(type) {
-  return /primitive/i.test(type) || type === 'Subpart';
+  return /primitive/i.test(type) || type === 'Subpart' || type === 'Unofficial_Subpart';
 }
 
 class LineParser {
@@ -1263,6 +1263,17 @@ class LDrawPartsGeometryCache {
       group.add(
         createObject(this.loader, regularFaces, 3, false, regularTotalFaces),
       );
+    }
+
+    // When UV faces have no accompanying base geometry (regularFaces is empty),
+    // render them once with solid color so the part's base color shows through
+    // the transparent areas of the texture overlay.
+    if (uvFaces.length > 0 && regularFaces.length === 0) {
+      let uvTotalFaces = 0;
+      for (const f of uvFaces) {
+        uvTotalFaces += f.vertices.length === 4 ? 2 : 1;
+      }
+      group.add(createObject(this.loader, uvFaces, 3, false, uvTotalFaces));
     }
 
     if (info.lineSegments.length > 0) {
