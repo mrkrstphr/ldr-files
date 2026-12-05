@@ -2,11 +2,12 @@
 0 40809 Festive Gingerbread House
 0 SetNumber: 40809
 0 Name: Festive Gingerbread House
-0 Theme: 
-0 ReleaseYear: 
-0 NumOfBricks:  
-0 _submodels: House, Santa
+0 ReleaseYear: 2025
+0 Theme: Seasonal
+0 NumOfBricks: 498
+0 Notes: Custom BrickLink parts: bl_973pb4487c01 (Torso Santa Jacket with Fur, Black Belt, Button and Plain Back Pattern / Red Arms / White Hands), bl_102264pb01 (Minifigure Headgear Cap Santa with Molded Red Top Pattern)
 0 _stepReady: true
+0 _submodels: House, Santa
 1 16 -111.725100 0.000000 -27.508540 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 house
 0 STEP
 1 16 22.452990 0.000000 -241.837100 1.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 1.000000 santa
